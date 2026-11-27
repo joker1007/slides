@@ -129,7 +129,9 @@ graph LR
 
 世の中にそういう需要自体はあって、Apache Flussというリアルタイム分析を目的とするストリーミングストレージというものがある。
 
-https://fluss.apache.org/docs/
+https://fluss.apache.org/
+
+![h:200](./qr_fluss.png)
 
 かなり近いのだが、大仰であるのと現状Trinoに対応していないのが要件に合わない。
 
@@ -233,6 +235,8 @@ Kafkaのトピックを入出力にするストリーム処理のライブラリ
 実践Kafka Streams 〜イベント駆動型アーキテクチャを添えて〜
 
 https://speakerdeck.com/joker1007/shi-jian-kafka-streams-ibentoqu-dong-xing-akitekutiyawotian-ete
+
+![h:250](./qr_kafka_streams.png)
 
 ---
 
@@ -466,16 +470,8 @@ graph LR
 ```
 
 しかもオンメモリ上のバッファの持ち方と、転送時のIPCフォーマットがほぼ同じになっているため、プロセスをまたいだりファイルに書き出しても変換が必要無い。
-
----
-
-# ゼロコピーを支える仕組み
-
-- Arrow IPCフォーマットはメモリ上のバッファをほぼそのままファイルやネットワークに流す
-- C Data Interfaceは同じプロセスの中の別の言語のライブラリへ、ポインタを渡すだけでデータを共有する
-- Arrow Flight (後述) はgRPCの上でArrowのバッファを転送する
-
 データ量が多いほど、ゼロコピー無変換による効率の良さが効果を発揮する。
+
 
 ---
 
@@ -520,6 +516,12 @@ graph LR
 Kafka StreamsとQuarkusの上に実装している。
 
 フレームワーク組込みのオンメモリストアではなくArrowフォーマットでデータを蓄積するカスタムStateStoreを実装した。
+
+---
+## QuarkusとKafka Streamsの組み合わせについては以前のJJUG CCCで紹介した資料がある
+https://speakerdeck.com/joker1007/quarkusdezuo-ruinteractive-stream-application
+
+![h:250](./qr_quarkus_kafka_streams.png)
 
 ---
 
@@ -626,6 +628,7 @@ public void init(StateStoreContext context, StateStore root) {
 }
 ```
 
+- `restoreBatch`という自前で実装したコールバックを登録する
 - 起動時やrebalance後に、Kafka Streamsがchangelogのレコードを渡してくる
 - デシリアライズして、追記と同じ処理でArrowに書く
 - すでに保持期間を過ぎているレコードは、デシリアライズせずに読み飛ばす
